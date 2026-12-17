@@ -8,20 +8,20 @@ SELECT 회원ID, 이름, 연락처, 가입일
 FROM 회원
 ORDER BY 가입일 DESC;
 
--- [단일 조회 2] 대여 가능한 '정상' 장비만 조회 (수리필요/파손 장비 제외)
+-- [단일 조회 2] 정상 상태의 장비 조회 (수리필요/파손 장비 제외)
 SELECT 장비ID, 장비명, 종류, 규격, 장비상태
 FROM 장비
 WHERE 장비상태 = '정상'
-ORDER BY 종류 ASC;
+ORDER BY 종류;
 
--- [JOIN 1] 동호회별 회비 미납자 명단 및 연락처 조회 ★(수정된 동호회ID 반영!)
--- 목적: 동호회에 여러 곳 가입한 회원이라도 '어느 동호회' 회비를 미납했는지 정확히 파악하여 안내하기 위함
+-- [JOIN 1] 동호회별 회비 미납 회원 및 연락처 조회
+-- 목적: 운영진이 회비 미납 회원을 확인하여 납부를 안내하기 위함
 SELECT c.동호회명, m.회원ID, m.이름, m.연락처, p.납부금액, p.납부상태
 FROM 회비납부 p
 JOIN 회원 m ON p.회원ID = m.회원ID
 JOIN 동호회 c ON p.동호회ID = c.동호회ID
 WHERE p.납부상태 = '미납'
-ORDER BY c.동호회명 ASC;
+ORDER BY c.동호회명;
 
 -- [JOIN 2] 동호회별 현재 '활동중'인 회원 목록 조회 (탈퇴/휴회 회원 제외)
 -- 목적: 운영진이 실제 활동 가능한 인원 규모(장소 대여, 회식 등)를 파악하기 위함
@@ -30,7 +30,7 @@ FROM 가입 j
 JOIN 회원 m ON j.회원ID = m.회원ID
 JOIN 동호회 c ON j.동호회ID = c.동호회ID
 WHERE j.가입상태 = '활동중'
-ORDER BY c.동호회명 ASC, j.가입일 ASC;
+ORDER BY c.동호회명, j.가입일;
 
 -- [JOIN 3] 교육 활동 참여자 출석 및 이수 현황 조회
 -- 목적: 신입 안전/기초 교육 이수 여부를 확인하여 자율 연습 가능 대상자를 파악하기 위함
@@ -41,22 +41,22 @@ JOIN 활동 a ON p.활동ID = a.활동ID
 WHERE a.활동유형 = '교육'
 ORDER BY p.이수여부 DESC;
 
--- [JOIN 4] 안전신고 접수 및 운영진 조치 내역 통합 조회
--- 목적: 접수된 안전신고에 대해 어떤 운영진이 언제, 어떤 조치를 완료했는지 이력을 투명하게 확인하기 위함
-SELECT s.신고ID, s.신고유형, s.신고내용, t.조치내용, t.조치일, m.이름 AS 조치운영진
+-- [JOIN 4] 안전신고 접수 및 운영진 조치 현황 조회
+-- 목적: 미처리 신고를 포함한 전체 안전신고 및 조치 이력 확인
+SELECT s.신고ID, s.신고유형, s.신고내용, s.처리상태, t.조치내용, t.조치일, m.이름 AS 조치운영진
 FROM 안전신고 s
-JOIN 안전조치 t ON s.신고ID = t.신고ID
-JOIN 운영진 o ON t.운영진ID = o.운영진ID
-JOIN 회원 m ON o.회원ID = m.회원ID
+LEFT JOIN 안전조치 t ON s.신고ID = t.신고ID
+LEFT JOIN 운영진 o ON t.운영진ID = o.운영진ID
+LEFT JOIN 회원 m ON o.회원ID = m.회원ID
 ORDER BY t.조치일 DESC;
 
--- [JOIN 5] 동호회별 수입·지출 총액 집계 (회계 투명성 검증)
--- 목적: 동호회별 수입/지출 합계를 계산하여 회계 잔액의 정확성을 검증하기 위함
+-- [JOIN 5] 동호회별 수입·지출 총액 조회
+-- 목적: 동호회별 수입 및 지출 내역을 집계하여 회계 투명성 확보
 SELECT c.동호회명, a.구분, SUM(a.금액) AS 총금액
 FROM 회계내역 a
 JOIN 동호회 c ON a.동호회ID = c.동호회ID
-GROUP BY c.동호회명, a.구분
-ORDER BY c.동호회명 ASC, a.구분 ASC;
+GROUP BY c.동호회ID, c.동호회명, a.구분
+ORDER BY c.동호회명, a.구분;
 
 -- [JOIN 6] 모집 공고별 지원자 및 합격 여부 조회
 -- 목적: 동호회 모집 공고에 지원한 인원들의 합격/불합격/심사중 현황을 한눈에 확인하기 위함
@@ -65,10 +65,10 @@ FROM 지원 s
 JOIN 모집 r ON s.모집ID = r.모집ID
 JOIN 동호회 c ON r.동호회ID = c.동호회ID
 JOIN 회원 m ON s.회원ID = m.회원ID
-ORDER BY c.동호회명 ASC, s.합격여부 ASC;
+ORDER BY c.동호회명, s.합격여부;
 
--- [JOIN 7] 회원 문의 및 운영진 답변 현황 조회 (LEFT JOIN: 아직 답변 안 달린 문의도 포함)
--- 목적: 답변 완료된 문의는 답변 내용을 함께 보고, 아직 답변대기/처리중인 문의도 누락 없이 확인하기 위함
+-- [JOIN 7] 회원 문의 및 운영진 답변 현황 조회
+-- 목적: LEFT JOIN을 활용하여 답변이 등록되지 않은 문의도 함께 조회
 SELECT q.문의ID, c.동호회명, m.이름 AS 작성자, q.유형, q.문의내용, q.처리상태, a.답변내용, a.답변일
 FROM 문의 q
 JOIN 동호회 c ON q.동호회ID = c.동호회ID
