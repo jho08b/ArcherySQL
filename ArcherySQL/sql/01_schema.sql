@@ -4,26 +4,26 @@ DROP DATABASE IF EXISTS archery_club;
 CREATE DATABASE archery_club DEFAULT CHARACTER SET utf8mb4;
 USE archery_club;
 
--- 회원
+-- 1. 회원
 CREATE TABLE 회원 (
     회원ID VARCHAR(20) NOT NULL,
     이름 VARCHAR(30) NOT NULL,
     연락처 VARCHAR(20) NOT NULL,
     가입일 DATE NOT NULL,
-    PRIMARY KEY(회원ID)
+    PRIMARY KEY (회원ID)
 );
 
--- 동호회
+-- 2. 동호회
 CREATE TABLE 동호회 (
     동호회ID VARCHAR(20) NOT NULL,
     동호회명 VARCHAR(50) NOT NULL,
     소개 TEXT, -- 인터넷에서 찾아옴.. 수업에서도 배웠나? 
     운영상태 VARCHAR(20) DEFAULT '운영중',
     회계잔액 INT DEFAULT 0, -- 회계내역에 동호회가 외부키라 회계내역 외부키 필요x
-    PRIMARY KEY(동호회ID)
+    PRIMARY KEY (동호회ID)
 );
 
--- 운영진 (외부 지도자도 회원 테이블에 등록 전제)
+-- 3. 운영진 (외부 지도자도 회원 테이블에 등록 전제)
 CREATE TABLE 운영진 (
     운영진ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE 운영진 (
     FOREIGN KEY (동호회ID) REFERENCES 동호회(동호회ID)
 );
 
--- 가입 ([관계] 회원 N:M 동호회) 
+-- 4. 가입 ([관계] 회원 N:M 동호회) 
 CREATE TABLE 가입 (
     회원ID VARCHAR(20) NOT NULL,
     동호회ID VARCHAR(20) NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE 가입 (
     FOREIGN KEY (동호회ID) REFERENCES 동호회(동호회ID)
 );
 
--- 회계내역
+-- 5. 회계내역
 CREATE TABLE 회계내역 (
     회계내역ID VARCHAR(20) NOT NULL,
     동호회ID VARCHAR(20) NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE 회계내역 (
     FOREIGN KEY (운영진ID) REFERENCES 운영진(운영진ID)
 );
 
--- 회비납부 ([관계] 회원 1:N 회계내역)
+-- 6. 회비납부 ([관계] 회원 1:N 회계내역)
 CREATE TABLE 회비납부 (
     납부ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
@@ -74,7 +74,7 @@ CREATE TABLE 회비납부 (
     FOREIGN KEY (회계내역ID) REFERENCES 회계내역(회계내역ID)
 );
 
--- 재무 ([관계] 운영진 N:M 회계내역) -> 운영진 여러 명(총무, 회장, 부회장)이 여러건의 회계내역을 결제,정산할 수 있기에 다대다 
+-- 7. 재무 ([관계] 운영진 N:M 회계내역) -> 운영진 여러 명(총무, 회장, 부회장)이 여러건의 회계내역을 결제,정산할 수 있기에 다대다 
 CREATE TABLE 재무 (
     재무ID VARCHAR(20) NOT NULL,
     운영진ID VARCHAR(20) NOT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE 재무 (
     FOREIGN KEY (회계내역ID) REFERENCES 회계내역(회계내역ID)
 );
 
--- 공지사항
+-- 8. 공지사항
 CREATE TABLE 공지사항 (
     공지ID VARCHAR(20) NOT NULL,
     동호회ID VARCHAR(20) NOT NULL,
@@ -103,7 +103,7 @@ CREATE TABLE 공지사항 (
     FOREIGN KEY (운영진ID) REFERENCES 운영진(운영진ID)
 );
 
--- 모집
+-- 9. 모집
 CREATE TABLE 모집 (
     모집ID VARCHAR(20) NOT NULL,
     동호회ID VARCHAR(20) NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE 모집 (
     FOREIGN KEY (동호회ID) REFERENCES 동호회(동호회ID)
 );
 
--- 지원 ([관계] 회원 N:M 모집) -> 회원 여러 명이 여러개의 동아리에 지원 할 수 있기에 다대다
+-- 10. 지원 ([관계] 회원 N:M 모집) -> 회원 여러 명이 여러개의 동아리에 지원 할 수 있기에 다대다
 CREATE TABLE 지원 (
     회원ID VARCHAR(20) NOT NULL,
     모집ID VARCHAR(20) NOT NULL,
@@ -125,7 +125,7 @@ CREATE TABLE 지원 (
     FOREIGN KEY (모집ID) REFERENCES 모집(모집ID)
 );
 
--- 활동
+-- 11. 활동
 CREATE TABLE 활동 (
     활동ID VARCHAR(20) NOT NULL,
     동호회ID VARCHAR(20) NOT NULL,
@@ -140,7 +140,7 @@ CREATE TABLE 활동 (
     FOREIGN KEY (운영진ID) REFERENCES 운영진(운영진ID)
 );
 
--- 활동참여 ([관계] 회원 N:M 활동) -> 회원 여러명이 여러개의 활동에 참여 가능하기에 다대다 
+-- 12. 활동참여 ([관계] 회원 N:M 활동) -> 회원 여러명이 여러개의 활동에 참여 가능하기에 다대다 
 CREATE TABLE 활동참여 (
     회원ID VARCHAR(20) NOT NULL,
     활동ID VARCHAR(20) NOT NULL,
@@ -153,7 +153,7 @@ CREATE TABLE 활동참여 (
     FOREIGN KEY (활동ID) REFERENCES 활동(활동ID)
 );
 
--- 국궁장
+-- 13. 국궁장
 CREATE TABLE 국궁장 (
     국궁장ID VARCHAR(20) NOT NULL,
     국궁장명 VARCHAR(50) NOT NULL,
@@ -162,7 +162,7 @@ CREATE TABLE 국궁장 (
     PRIMARY KEY (국궁장ID)
 );
 
--- 국궁장등록 ([관계] 동호회 N:M 국궁장)
+-- 14. 국궁장등록 ([관계] 동호회 N:M 국궁장)
 CREATE TABLE 국궁장등록 (
     동호회ID VARCHAR(20) NOT NULL,
     국궁장ID VARCHAR(20) NOT NULL,
@@ -173,7 +173,7 @@ CREATE TABLE 국궁장등록 (
     FOREIGN KEY (국궁장ID) REFERENCES 국궁장(국궁장ID)
 );
 
--- 시설이용 ([관계] 회원 N:M 국궁장)
+-- 15. 시설이용 ([관계] 회원 N:M 국궁장)
 CREATE TABLE 시설이용 (
     이용ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
@@ -185,7 +185,7 @@ CREATE TABLE 시설이용 (
     FOREIGN KEY (국궁장ID) REFERENCES 국궁장(국궁장ID)
 );
 
--- 장비
+-- 16. 장비
 CREATE TABLE 장비 (
     장비ID VARCHAR(20) NOT NULL,
     동호회ID VARCHAR(20) NULL, -- 동호회 사비로 산 장비를 사용할 수도 안할 수도
@@ -199,7 +199,7 @@ CREATE TABLE 장비 (
     FOREIGN KEY (국궁장ID) REFERENCES 국궁장(국궁장ID)
 );
 
--- 장비대여 ([관계] 회원 N:M 장비) -> 장비가 활하나가 아니라 깍지도 있고 화살도 있어서 일단 다대다로 해둠
+-- 17. 장비대여 ([관계] 회원 N:M 장비) -> 장비가 활하나가 아니라 깍지도 있고 화살도 있어서 일단 다대다로 해둠
 CREATE TABLE 장비대여 (
     대여ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
@@ -211,7 +211,7 @@ CREATE TABLE 장비대여 (
     FOREIGN KEY (장비ID) REFERENCES 장비(장비ID)
 );
 
--- 장비입고요청 ([관계] 회원 M:N 동호회) -> 회원 한 명이 여러 동호회에 입고요청 할 수 있고 동호회 하나도 여러 회원이 입고 요청 할 수 있어서 다대다
+-- 18. 장비입고요청 ([관계] 회원 M:N 동호회) -> 회원 한 명이 여러 동호회에 입고요청 할 수 있고 동호회 하나도 여러 회원이 입고 요청 할 수 있어서 다대다
 CREATE TABLE 장비입고요청 (
     요청ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
@@ -227,7 +227,7 @@ CREATE TABLE 장비입고요청 (
     FOREIGN KEY (운영진ID) REFERENCES 운영진(운영진ID)
 );
 
--- 안전신고
+-- 19. 안전신고
 CREATE TABLE 안전신고 (
     신고ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
@@ -243,7 +243,7 @@ CREATE TABLE 안전신고 (
     FOREIGN KEY (국궁장ID) REFERENCES 국궁장(국궁장ID)
 );
 
--- 안전조치 ([관계] 운영진 N:M 안전신고)
+-- 20. 안전조치 ([관계] 운영진 N:M 안전신고)
 CREATE TABLE 안전조치 (
     조치ID VARCHAR(20) NOT NULL,
     신고ID VARCHAR(20) NOT NULL,
@@ -255,7 +255,7 @@ CREATE TABLE 안전조치 (
     FOREIGN KEY (운영진ID) REFERENCES 운영진(운영진ID)
 );
 
--- 문의
+-- 21. 문의
 CREATE TABLE 문의 (
     문의ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
@@ -269,7 +269,7 @@ CREATE TABLE 문의 (
     FOREIGN KEY (동호회ID) REFERENCES 동호회(동호회ID)
 );
 
--- 문의답변
+-- 22. 문의답변
 CREATE TABLE 문의답변 (
     답변ID VARCHAR(20) NOT NULL,
     문의ID VARCHAR(20) NOT NULL,
