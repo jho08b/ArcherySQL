@@ -65,6 +65,7 @@ CREATE TABLE 회계내역 (
 CREATE TABLE 회비납부 (
     납부ID VARCHAR(20) NOT NULL,
     회원ID VARCHAR(20) NOT NULL,
+    동호회ID VARCHAR(20) NOT NULL, -- 동호회 여러개 가입된 회원은 납부한거 구별하기 어려워서 동호회 외래키 추가함
     회계내역ID VARCHAR(20) NULL, -- 미납이 있을 수 있기 때문에 NULL 허용
     납부일 DATE,
     납부금액 INT NOT NULL,
