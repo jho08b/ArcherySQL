@@ -72,6 +72,7 @@ CREATE TABLE 회비납부 (
     납부상태 VARCHAR(20) NOT NULL, -- 납부 / 환불 / 미납
     PRIMARY KEY (납부ID),
     FOREIGN KEY (회원ID) REFERENCES 회원(회원ID),
+    FOREIGN KEY (동호회ID) REFERENCES 동호회(동호회ID),
     FOREIGN KEY (회계내역ID) REFERENCES 회계내역(회계내역ID)
 );
 
